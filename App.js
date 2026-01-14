@@ -1,20 +1,65 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React,{useState,useEffect} from 'react';
+import { FlatList, StatusBar, Text, TextInput, View, Image} from 'react-native';
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+let originalData = [];
+
+const App = () => {
+    const [myData, setMyData] = useState([]);
+    //exercise 1a
+    useEffect(() => {
+        const myurl = "https://onlinecardappwebservice-y40v.onrender.com/allcards ";
+        fetch(myurl).then((res)=>{
+            return res.json();
+        }).then((myJson)=>{
+            setMyData(myJson);
+            originalData=myJson;
+        })
+    },[])
+
+    const FilterData=(text)=>{
+        if(text!=''){
+            text.toLowerCase();
+            let myFilteredData=originalData.filter((item)=>
+                item.card_name.toLowerCase().includes(text.toLowerCase()));
+            setMyData(myFilteredData);
+        }else{
+            setMyData(originalData);
+        }
+    }
+
+    const renderItem = ({item, index}) => {
+        return (
+            <View style={{
+                borderWidth:1,
+                padding:10,
+                margin:10,
+                flexDirection:'row',
+                alignItems:'center'
+            }}>
+                <Text style={{ flex:1, fontSize:23}}>
+                    {item.card_name}
+                </Text>
+
+                <Image
+                    source={{ uri: item.card_pic }}
+                    style={{ width:200, height:250 }}
+                    resizeMode="contain"
+                />
+            </View>
+        );
+    };
+
+    return (
+        <View>
+            <StatusBar/>
+            <Text>Search:</Text>
+            <TextInput
+                style={{borderWidth:1, margin:10, padding:5}}
+                onChangeText={(text) => {FilterData(text)}}
+            />
+            <FlatList data={myData} renderItem={renderItem} />
+        </View>
+    );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default App;
